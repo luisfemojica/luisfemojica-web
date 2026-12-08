@@ -18,7 +18,7 @@ Sitio web personal de Luis Fe Mojica - Desarrollador Full Stack
 ## 📁 Estructura
 
 ```
-├── index.html      # Página principal
+├── index.html      # Página principal (URL canónica: https://luisfemojica.com/)
 ├── 404.html        # Página de error
 ├── robots.txt      # SEO robots
 ├── sitemap.xml     # Mapa del sitio
@@ -37,9 +37,22 @@ git add .
 git commit -m "Descripción de cambios"
 git push origin main
 
-# Sincronizar con S3 (requiere AWS CLI configurado)
-aws s3 sync . s3://luisfemojica.com --delete --exclude ".git/*"
+# Subir a S3 (requiere AWS CLI configurado) solo los archivos del sitio
+aws s3 cp index.html s3://luisfemojica.com/
+aws s3 cp 404.html s3://luisfemojica.com/
+aws s3 cp robots.txt s3://luisfemojica.com/
+aws s3 cp sitemap.xml s3://luisfemojica.com/
+aws s3 cp favicon.ico s3://luisfemojica.com/
+
+# Invalidar la caché de CloudFront
+aws cloudfront create-invalidation --distribution-id <ID> --paths "/*"
 ```
+
+**No usar `aws s3 sync . --delete`**: el bucket guarda más cosas que este
+repositorio y las borraría. Fuera de aquí viven `gallo-fighters/` (las páginas
+de GALLO FIGHTERS, que pide Google Play y la verificación de OAuth; su fuente
+está en el repo del juego, `tienda/web/gallo-fighters/`), `privacy.html` y
+`terms.html` (dAnI Pipeline) y el `.txt` de verificación de TikTok.
 
 ## 📧 Contacto
 
